@@ -1,8 +1,12 @@
 package ui.dialog
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -15,41 +19,62 @@ import payload_extract_gui.shared.generated.resources.close
 import payload_extract_gui.shared.generated.resources.operations
 import payload_extract_gui.shared.generated.resources.sha256
 import payload_extract_gui.shared.generated.resources.size
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassCard
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 import util.formatFileSize
 
 @Composable
 fun PartitionDetailDialog(
     show: Boolean,
+    backdrop: Backdrop,
     partition: PartitionInfo?,
     onDismissRequest: () -> Unit,
     onDismissFinished: () -> Unit,
 ) {
-    OverlayDialog(
+    GlassDialog(
         show = show,
+        backdrop = backdrop,
         title = partition?.name ?: "",
         onDismissRequest = onDismissRequest,
         onDismissFinished = onDismissFinished,
     ) {
         partition?.let { p ->
-            InfoTextView(title = stringResource(Res.string.size), text = formatFileSize(p.size))
-            InfoTextView(title = stringResource(Res.string.operations), text = p.operations.toString())
-            p.hash?.let { hash ->
-                InfoTextView(title = stringResource(Res.string.sha256), text = hash, isLast = true)
+            // The detail fields scroll on their own when the SHA-256 value is long; the close
+            // action stays pinned below the scrollable GlassCard.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    insideMargin = PaddingValues(16.dp),
+                ) {
+                    InfoTextView(title = stringResource(Res.string.size), text = formatFileSize(p.size))
+                    InfoTextView(title = stringResource(Res.string.operations), text = p.operations.toString())
+                    p.hash?.let { hash ->
+                        InfoTextView(title = stringResource(Res.string.sha256), text = hash, isLast = true)
+                    }
+                }
             }
-            TextButton(
-                text = stringResource(Res.string.close),
+            GlassDialogButton(
                 onClick = onDismissRequest,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
-                colors = ButtonDefaults.textButtonColorsPrimary(),
-            )
+                    .padding(top = 12.dp),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                Text(
+                    text = stringResource(Res.string.close),
+                    style = MiuixTheme.textStyles.button,
+                )
+            }
         }
     }
 }

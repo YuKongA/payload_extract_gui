@@ -9,7 +9,8 @@ object ProjectConfig {
         const val TARGET_SDK = 37
         const val MIN_SDK = 26
         const val COMPILE_SDK = 37
-        const val COMPILE_SDK_MINOR = 0
+        // Miuix 0.9.5-rc06 AAR metadata requires compiling against API 37.2.
+        const val COMPILE_SDK_MINOR = 2
     }
 }
 

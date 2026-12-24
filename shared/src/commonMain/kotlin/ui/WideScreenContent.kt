@@ -22,8 +22,9 @@ import payload_extract_gui.shared.generated.resources.icon
 import state.AppViewModel
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.VerticalDivider
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import ui.component.errorSection
 import ui.component.extractSettingsSection
@@ -41,7 +42,12 @@ fun WideScreenContent(
     filePicker: FilePicker,
     selectFileTitle: String,
     selectOutputDirTitle: String,
+    backdrop: Backdrop,
+    onDialogDismissed: () -> Unit,
 ) {
+    // The page itself is recorded by the parent (pageBackdrop) for the glass dialogs. The fixed
+    // bar in the left pane is not overlapped by scrolling content, so it uses the glass bar's
+    // opaque button fallback (backdrop = null) instead of sampling its own recorded layer.
     Row {
         // Left pane: TopAppBar + Input + Settings
         Column(
@@ -49,14 +55,18 @@ fun WideScreenContent(
                 .weight(0.42f)
                 .fillMaxHeight(),
         ) {
-            SmallTopAppBar(
+            GlassTopAppBar(
                 title = stringResource(Res.string.app_name),
                 scrollBehavior = scrollBehavior,
+                expandable = false,
+                backdrop = null,
                 navigationIcon = {
                     AboutDialog(
                         show = viewModel.showAboutDialog,
                         onShow = { viewModel.showAboutDialog = true },
                         onDismissRequest = { viewModel.showAboutDialog = false },
+                        onDismissFinished = onDialogDismissed,
+                        backdrop = backdrop,
                     )
                 },
             )

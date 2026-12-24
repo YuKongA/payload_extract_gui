@@ -11,6 +11,17 @@ dependencies {
     implementation(libs.androidx.activity)
 }
 
+val sdkDir: String by lazy {
+    val props = Properties()
+    val localPropsFile = rootProject.file("local.properties")
+    if (localPropsFile.exists()) {
+        localPropsFile.reader().use { reader -> props.load(reader) }
+    }
+    props.getProperty("sdk.dir")
+        ?: System.getenv("ANDROID_HOME")
+        ?: error("Cannot find Android SDK: set sdk.dir in local.properties or ANDROID_HOME env var")
+}
+
 android {
     val properties = Properties()
     runCatching { properties.load(project.rootProject.file("local.properties").inputStream()) }
@@ -93,23 +104,15 @@ val ondkHome: String? = (System.getenv("ONDK_HOME")
     ?: project.findProperty("ondk.dir") as String?)?.takeIf { it.isNotBlank() }
 val useOndk = ondkHome != null
 
-val sdkDir: String by lazy {
-    val props = Properties()
-    val localPropsFile = rootProject.file("local.properties")
-    if (localPropsFile.exists()) {
-        localPropsFile.reader().use { reader -> props.load(reader) }
-    }
-    props.getProperty("sdk.dir")
-        ?: System.getenv("ANDROID_HOME")
-        ?: error("Cannot find Android SDK: set sdk.dir in local.properties or ANDROID_HOME env var")
-}
-
+// Resolve the NDK used by the Rust target builds. Prefer the configured (AGP default) version
+// when it is installed, otherwise fall back to the newest installed NDK, so a local SDK that
+// lacks the exact default version still builds without changing AGP's own ndkVersion.
 val ndkVersion: String by lazy {
-    val version = android.ndkVersion
-    version.ifEmpty {
-        File(sdkDir, "ndk").listFiles()?.maxByOrNull { it.name }?.name
-        ?: error("No NDK found in $sdkDir/ndk/")
-    }
+    val configured = android.ndkVersion
+    val installed = File(sdkDir, "ndk").listFiles()?.filter { it.isDirectory }?.map { it.name }.orEmpty()
+    configured.takeIf { it.isNotEmpty() && it in installed }
+        ?: installed.maxOrNull()
+        ?: configured.ifEmpty { error("No NDK found in $sdkDir/ndk/") }
 }
 
 // In ONDK mode the toolchain lives under ONDK_HOME; otherwise use the SDK's NDK.

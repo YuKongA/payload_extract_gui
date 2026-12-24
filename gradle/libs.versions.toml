@@ -3,7 +3,7 @@ agp = "9.4.1"
 components-resources = "1.12.2"
 kotlin = "2.4.21"
 compose-multiplatform = "1.12.2"
-miuix = "0.9.4"
+miuix = "0.9.5-rc06"
 kotlinx-serialization = "1.12.0"
 kotlinx-coroutines = "1.11.0"
 androidx-activity = "1.13.0"
@@ -12,6 +12,7 @@ androidx-activity = "1.13.0"
 components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "components-resources" }
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui", version.ref = "miuix" }
 miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference", version.ref = "miuix" }
+miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass", version.ref = "miuix" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
