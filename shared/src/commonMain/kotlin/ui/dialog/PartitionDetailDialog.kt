@@ -1,7 +1,6 @@
 package ui.dialog
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -10,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import model.PartitionInfo
@@ -20,44 +20,46 @@ import payload_extract_gui.shared.generated.resources.operations
 import payload_extract_gui.shared.generated.resources.sha256
 import payload_extract_gui.shared.generated.resources.size
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import ui.LocalPageBackdrop
 import util.formatFileSize
 
 @Composable
 fun PartitionDetailDialog(
     show: Boolean,
-    backdrop: Backdrop,
     partition: PartitionInfo?,
     onDismissRequest: () -> Unit,
     onDismissFinished: () -> Unit,
 ) {
     GlassDialog(
         show = show,
-        backdrop = backdrop,
+        backdrop = LocalPageBackdrop.current,
         title = partition?.name ?: "",
         onDismissRequest = onDismissRequest,
         onDismissFinished = onDismissFinished,
     ) {
         partition?.let { p ->
-            // The detail fields scroll on their own when the SHA-256 value is long; the close
-            // action stays pinned below the scrollable GlassCard.
-            Column(
+            GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 360.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .heightIn(max = 360.dp),
             ) {
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    insideMargin = PaddingValues(16.dp),
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
                 ) {
                     InfoTextView(title = stringResource(Res.string.size), text = formatFileSize(p.size))
-                    InfoTextView(title = stringResource(Res.string.operations), text = p.operations.toString())
+                    InfoTextView(
+                        title = stringResource(Res.string.operations),
+                        text = p.operations.toString(),
+                        isLast = p.hash == null,
+                    )
                     p.hash?.let { hash ->
                         InfoTextView(title = stringResource(Res.string.sha256), text = hash, isLast = true)
                     }
@@ -73,6 +75,8 @@ fun PartitionDetailDialog(
                 Text(
                     text = stringResource(Res.string.close),
                     style = MiuixTheme.textStyles.button,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

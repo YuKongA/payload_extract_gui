@@ -26,40 +26,36 @@ import payload_extract_gui.shared.generated.resources.icon
 import payload_extract_gui.shared.generated.resources.opensource_info
 import payload_extract_gui.shared.generated.resources.view_source
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import ui.LocalPageBackdrop
 
 @Composable
-fun AboutDialog(
-    show: Boolean,
-    onShow: () -> Unit,
-    onDismissRequest: () -> Unit,
-    onDismissFinished: () -> Unit = {},
-    backdrop: Backdrop,
+fun AboutButton(
+    onClick: () -> Unit,
 ) {
-    // Inside GlassTopAppBar the button inherits the bar's backdrop/material automatically; a null
-    // backdrop keeps the fallback fill when the bar itself does not sample (wide layout).
-    GlassIconButton(
-        onClick = onShow,
-        backdrop = null,
-    ) {
+    GlassIconButton(onClick = onClick) {
         Image(
             painter = painterResource(Res.drawable.icon),
-            contentDescription = "About",
+            contentDescription = stringResource(Res.string.about),
             modifier = Modifier
                 .size(32.dp)
                 .padding(4.dp),
         )
     }
+}
 
+@Composable
+fun AboutDialog(
+    show: Boolean,
+    onDismissRequest: () -> Unit,
+) {
     GlassDialog(
         show = show,
-        backdrop = backdrop,
+        backdrop = LocalPageBackdrop.current,
         title = stringResource(Res.string.about),
         onDismissRequest = onDismissRequest,
-        onDismissFinished = onDismissFinished,
     ) {
         val uriHandler = LocalUriHandler.current
         Row(

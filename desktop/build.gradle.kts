@@ -13,7 +13,7 @@ kotlin {
     sourceSets {
         named("desktopMain").dependencies {
             implementation(projects.shared)
-            implementation(compose.desktop.currentOs)
+            implementation(libs.compose.foundation)
             implementation(libs.components.resources)
         }
     }

@@ -11,17 +11,6 @@ dependencies {
     implementation(libs.androidx.activity)
 }
 
-val sdkDir: String by lazy {
-    val props = Properties()
-    val localPropsFile = rootProject.file("local.properties")
-    if (localPropsFile.exists()) {
-        localPropsFile.reader().use { reader -> props.load(reader) }
-    }
-    props.getProperty("sdk.dir")
-        ?: System.getenv("ANDROID_HOME")
-        ?: error("Cannot find Android SDK: set sdk.dir in local.properties or ANDROID_HOME env var")
-}
-
 android {
     val properties = Properties()
     runCatching { properties.load(project.rootProject.file("local.properties").inputStream()) }
@@ -104,15 +93,35 @@ val ondkHome: String? = (System.getenv("ONDK_HOME")
     ?: project.findProperty("ondk.dir") as String?)?.takeIf { it.isNotBlank() }
 val useOndk = ondkHome != null
 
-// Resolve the NDK used by the Rust target builds. Prefer the configured (AGP default) version
-// when it is installed, otherwise fall back to the newest installed NDK, so a local SDK that
-// lacks the exact default version still builds without changing AGP's own ndkVersion.
+val sdkDir: String by lazy {
+    val props = Properties()
+    val localPropsFile = rootProject.file("local.properties")
+    if (localPropsFile.exists()) {
+        localPropsFile.reader().use { reader -> props.load(reader) }
+    }
+    props.getProperty("sdk.dir")
+        ?: System.getenv("ANDROID_HOME")
+        ?: error("Cannot find Android SDK: set sdk.dir in local.properties or ANDROID_HOME env var")
+}
+
+fun compareVersionStrings(a: String, b: String): Int {
+    val aParts = a.split('.')
+    val bParts = b.split('.')
+    val maxLen = maxOf(aParts.size, bParts.size)
+    for (i in 0 until maxLen) {
+        val av = aParts.getOrNull(i)?.toIntOrNull() ?: 0
+        val bv = bParts.getOrNull(i)?.toIntOrNull() ?: 0
+        if (av != bv) return av.compareTo(bv)
+    }
+    return a.compareTo(b)
+}
+
 val ndkVersion: String by lazy {
     val configured = android.ndkVersion
     val installed = File(sdkDir, "ndk").listFiles()?.filter { it.isDirectory }?.map { it.name }.orEmpty()
     configured.takeIf { it.isNotEmpty() && it in installed }
-        ?: installed.maxOrNull()
-        ?: configured.ifEmpty { error("No NDK found in $sdkDir/ndk/") }
+        ?: installed.maxWithOrNull(::compareVersionStrings)
+        ?: error("No NDK found in $sdkDir/ndk/")
 }
 
 // In ONDK mode the toolchain lives under ONDK_HOME; otherwise use the SDK's NDK.
