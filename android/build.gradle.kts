@@ -104,12 +104,24 @@ val sdkDir: String by lazy {
         ?: error("Cannot find Android SDK: set sdk.dir in local.properties or ANDROID_HOME env var")
 }
 
-val ndkVersion: String by lazy {
-    val version = android.ndkVersion
-    version.ifEmpty {
-        File(sdkDir, "ndk").listFiles()?.maxByOrNull { it.name }?.name
-        ?: error("No NDK found in $sdkDir/ndk/")
+fun compareVersionStrings(a: String, b: String): Int {
+    val aParts = a.split('.')
+    val bParts = b.split('.')
+    val maxLen = maxOf(aParts.size, bParts.size)
+    for (i in 0 until maxLen) {
+        val av = aParts.getOrNull(i)?.toIntOrNull() ?: 0
+        val bv = bParts.getOrNull(i)?.toIntOrNull() ?: 0
+        if (av != bv) return av.compareTo(bv)
     }
+    return a.compareTo(b)
+}
+
+val ndkVersion: String by lazy {
+    val configured = android.ndkVersion
+    val installed = File(sdkDir, "ndk").listFiles()?.filter { it.isDirectory }?.map { it.name }.orEmpty()
+    configured.takeIf { it.isNotEmpty() && it in installed }
+        ?: installed.maxWithOrNull(::compareVersionStrings)
+        ?: error("No NDK found in $sdkDir/ndk/")
 }
 
 // In ONDK mode the toolchain lives under ONDK_HOME; otherwise use the SDK's NDK.

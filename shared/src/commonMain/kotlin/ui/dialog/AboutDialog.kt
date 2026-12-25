@@ -25,32 +25,35 @@ import payload_extract_gui.shared.generated.resources.app_name
 import payload_extract_gui.shared.generated.resources.icon
 import payload_extract_gui.shared.generated.resources.opensource_info
 import payload_extract_gui.shared.generated.resources.view_source
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import ui.LocalPageBackdrop
 
 @Composable
-fun AboutDialog(
-    show: Boolean,
-    onShow: () -> Unit,
-    onDismissRequest: () -> Unit,
+fun AboutButton(
+    onClick: () -> Unit,
 ) {
-    IconButton(
-        onClick = onShow,
-        holdDownState = show,
-    ) {
+    GlassIconButton(onClick = onClick) {
         Image(
             painter = painterResource(Res.drawable.icon),
-            contentDescription = "About",
+            contentDescription = stringResource(Res.string.about),
             modifier = Modifier
                 .size(32.dp)
                 .padding(4.dp),
         )
     }
+}
 
-    OverlayDialog(
+@Composable
+fun AboutDialog(
+    show: Boolean,
+    onDismissRequest: () -> Unit,
+) {
+    GlassDialog(
         show = show,
+        backdrop = LocalPageBackdrop.current,
         title = stringResource(Res.string.about),
         onDismissRequest = onDismissRequest,
     ) {

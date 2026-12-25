@@ -30,6 +30,8 @@ kotlin {
         commonMain.dependencies {
             api(libs.miuix.ui)
             implementation(libs.miuix.preference)
+            implementation(libs.miuix.blur)
+            implementation(libs.miuix.glass)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.components.resources)

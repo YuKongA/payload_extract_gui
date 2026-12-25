@@ -1,17 +1,20 @@
 package ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import payload_extract_gui.shared.generated.resources.Res
-import payload_extract_gui.shared.generated.resources.app_name
 import payload_extract_gui.shared.generated.resources.select_file
 import payload_extract_gui.shared.generated.resources.select_output_dir
 import state.AppViewModel
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 import ui.dialog.AboutDialog
 import ui.dialog.PartitionDetailDialog
 import ui.dialog.UrlInputDialog
@@ -21,9 +24,9 @@ import util.isWideScreen
 @Composable
 fun MainScreen() {
     val viewModel = remember { AppViewModel() }
-    val scrollBehavior = MiuixScrollBehavior()
     val filePicker = remember { createFilePicker() }
     val isWide = isWideScreen()
+    val pageBackdrop = rememberBlurBackdrop()
 
     val selectFileTitle = stringResource(Res.string.select_file)
     val selectOutputDirTitle = stringResource(Res.string.select_output_dir)
@@ -32,51 +35,45 @@ fun MainScreen() {
         onDispose { viewModel.dispose() }
     }
 
-    if (isWide) {
-        Scaffold { innerPadding ->
-            WideScreenContent(
-                viewModel = viewModel,
-                innerPadding = innerPadding,
-                scrollBehavior = scrollBehavior,
-                filePicker = filePicker,
-                selectFileTitle = selectFileTitle,
-                selectOutputDirTitle = selectOutputDirTitle,
-            )
-            Dialogs(viewModel)
-        }
-    } else {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = stringResource(Res.string.app_name),
-                    scrollBehavior = scrollBehavior,
-                    navigationIcon = {
-                        AboutDialog(
-                            show = viewModel.showAboutDialog,
-                            onShow = { viewModel.showAboutDialog = true },
-                            onDismissRequest = { viewModel.showAboutDialog = false },
-                        )
-                    },
-                )
-            },
-        ) { innerPadding ->
-            CompactContent(
-                viewModel = viewModel,
-                innerPadding = innerPadding,
-                scrollBehavior = scrollBehavior,
-                filePicker = filePicker,
-                selectFileTitle = selectFileTitle,
-                selectOutputDirTitle = selectOutputDirTitle,
-            )
-            Dialogs(viewModel)
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) { _ ->
+        CompositionLocalProvider(LocalPageBackdrop provides pageBackdrop) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier),
+            ) {
+                if (isWide) {
+                    WideScreenContent(
+                        viewModel = viewModel,
+                        filePicker = filePicker,
+                        selectFileTitle = selectFileTitle,
+                        selectOutputDirTitle = selectOutputDirTitle,
+                    )
+                } else {
+                    CompactContent(
+                        viewModel = viewModel,
+                        filePicker = filePicker,
+                        selectFileTitle = selectFileTitle,
+                        selectOutputDirTitle = selectOutputDirTitle,
+                    )
+                }
+            }
+            Dialogs(viewModel = viewModel)
         }
     }
 }
 
 @Composable
 fun Dialogs(
-    viewModel: AppViewModel
+    viewModel: AppViewModel,
 ) {
+    AboutDialog(
+        show = viewModel.showAboutDialog,
+        onDismissRequest = { viewModel.showAboutDialog = false },
+    )
     UrlInputDialog(
         show = viewModel.showUrlDialog,
         onDismiss = { viewModel.showUrlDialog = false },
